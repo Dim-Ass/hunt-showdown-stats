@@ -2,59 +2,86 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>Hunt Showdown Stats</title>
+  <title>Hunt Showdown – Steam статистика</title>
   <style>
     body {
-      background:#0f0f0f;
-      color:#e5e5e5;
-      font-family:Arial;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      height:100vh;
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: #e5e5e5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
     }
     .card {
-      background:#1b1b1b;
-      padding:24px;
-      border-radius:14px;
-      width:360px;
+      background: #1b1b1b;
+      padding: 24px;
+      border-radius: 14px;
+      width: 360px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
     }
-    input,button {
-      width:100%;
-      padding:10px;
-      margin-top:10px;
-      border-radius:6px;
-      border:none;
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
     }
     button {
-      background:#9f1d1d;
-      color:white;
-      cursor:pointer;
+      background: #9f1d1d;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #b91c1c;
+    }
+    .stats {
+      margin-top: 20px;
+      line-height: 1.7;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      opacity: 0.6;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h2>Hunt: Showdown</h2>
-    <input id="steam" placeholder="SteamID64" />
+    <p>Вставь ссылку на Steam‑профиль</p>
+    <input id="steam" placeholder="Steam ссылка / ID / username" />
     <button onclick="load()">Показать</button>
     <div id="out"></div>
   </div>
 
 <script>
 async function load() {
-  const steam = document.getElementById('steam').value;
+  const steam = document.getElementById('steam').value.trim();
   const out = document.getElementById('out');
   out.innerText = 'Загрузка...';
 
-  const res = await fetch(`/api/stats?steam=${steam}`);
+  const res = await fetch(`/api/stats?steam=${encodeURIComponent(steam)}`);
   const data = await res.json();
 
+  if (data.error) {
+    out.innerText = data.error;
+    return;
+  }
+
   out.innerHTML = `
-    Часы: ${data.hours}<br>
-    Убийства: ${data.kills}<br>
-    Смерти: ${data.deaths}<br>
-    K/D: ${data.kd}
+    <div style="margin-top:12px">
+      <b>Часы:</b> ${data.hours}<br>
+      <b>Убийства:</b> ${data.kills}<br>
+      <b>Смерти:</b> ${data.deaths}<br>
+      <b>K/D:</b> ${data.kd}
+    </div>
   `;
 }
 </script>
